@@ -1,23 +1,6 @@
 # pnetlab-guide-2-modules
 краткий гайд для копирки
-0. Развёртывание стенда и подготовка (НА ВСЕХ УСТРОЙСТВАХ)
-Схема в PNETLab (все ВМ — Debian 13, 1 CPU, 1024 RAM):
 
-Net: cloud_nat
-ISP: 3 Ethernet (e0 → Net, e1 → HQ-RTR, e2 → BR-RTR)
-HQ-RTR: 4 Ethernet (e0 → ISP, e1 → HQ-SRV, e2 → HQ-CLI, e3 → резерв VLAN 999)
-BR-RTR: 2 Ethernet (e0 → ISP, e1 → BR-FW)
-BR-FW: 2 Ethernet (e0 → BR-RTR, e1 → BR-SRV)
-HQ-SRV, HQ-CLI, BR-SRV: по 1 Ethernet
-Вход: root / Test123.
-
-Зачем отключать CD-ROM: Debian по умолчанию пытается ставить пакеты с установочного диска (.iso), которого уже нет. Отключаем его, чтобы apt качал пакеты из интернета.
-
-nano /etc/apt/sources.list
-Поставь # в самом начале первой строки (#deb cdrom:...). Сохрани: Ctrl+X, y, Enter. Затем обнови списки пакетов:
-
-apt update
-(Если нет интернета на этапе подготовки, пропиши nameserver 8.8.8.8 в nano /etc/resolv.conf.)
 
 МОДУЛЬ 1. НАСТРОЙКА СЕТЕВОЙ ИНФРАСТРУКТУРЫ
 1.1. Полные доменные имена (FQDN)
@@ -37,6 +20,7 @@ hostnamectl set-hostname br-rtr.au-team.irpo; exec bash
 hostnamectl set-hostname br-fw.au-team.irpo; exec bash
 # BR-SRV
 hostnamectl set-hostname br-srv.au-team.irpo; exec bash
+
 1.2. Таблица IP-адресации
 Устройство	Интерфейс и IP-адрес	Шлюз	Назначение
 ISP	ens3 (DHCP), ens4 (172.16.1.1/28), ens5 (172.16.2.1/28)	DHCP	Интернет / стыки с офисами
@@ -46,6 +30,7 @@ HQ-CLI	ens3 (временно 192.168.200.2/28, затем DHCP → 192.168.200.
 BR-RTR	ens3 (172.16.2.2/28), ens4 (172.16.10.1/30)	172.16.2.1	Роутер BR (маска /30 — минимальная)
 BR-FW	ens3 (172.16.10.2/30), ens4 (172.16.20.1/28)	172.16.10.1	Межсетевой экран филиала
 BR-SRV	ens3 (172.16.20.2/28)	172.16.20.1	Сервер BR
+
 1.3. Форвардинг и динамический NAT (ISP, HQ-RTR, BR-RTR, BR-FW)
 Зачем:
 
